@@ -61,16 +61,16 @@ export default function Navbar({ user, onSidebarToggle, isSidebarOpen }: NavbarP
   if (!mounted) return null
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl">
+      <div className="bg-white/70 dark:bg-gray-950/70 backdrop-blur-xl rounded-full border border-white/20 dark:border-gray-800/50 shadow-lg shadow-black/5 px-4 sm:px-6">
+        <div className="flex justify-between items-center h-14">
           <div className="flex items-center space-x-2 sm:space-x-4">
             {onSidebarToggle && (
               <button
-                className={`p-2 rounded-md border transition-colors ${
+                className={`p-2 rounded-full border transition-colors ${
                   isSidebarOpen 
                     ? 'border-green-600 text-green-700 bg-green-50 dark:bg-green-900/20' 
-                    : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800'
+                    : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white/50 dark:bg-gray-900/50 hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
                 onClick={onSidebarToggle}
                 title={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
@@ -78,37 +78,37 @@ export default function Navbar({ user, onSidebarToggle, isSidebarOpen }: NavbarP
                 <Menu className="h-5 w-5" />
               </button>
             )}
-            <Link href="/" className="flex items-center ">
+            <Link href="/" className="flex items-center">
               <NextImage 
                 src="/logoAI.png" 
                 alt="AI Prompts Logo" 
-                width={60} 
-                height={40}
+                width={50} 
+                height={35}
                 className="object-contain"
                 priority
               />
-              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white hidden sm:inline">
+              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white hidden sm:inline">
                 AI<span className="text-green-600">Prompts</span>
               </span>
             </Link>
             <div className="hidden md:flex space-x-6">
-              <Link href="/" className="text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">
+              <Link href="/" className="text-sm text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">
                 Feed
               </Link>
-              <Link href="/explore" className="text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">
+              <Link href="/explore" className="text-sm text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">
                 Explore
               </Link>
             </div>
           </div>
 
-            <div className="flex items-center space-x-2 sm:space-x-4">
-              <Button variant="ghost" size="icon" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-                {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </Button>
 
               {/* Add Prompt Button - Visible to all, attempts to auth via redirect if needed */}
               <Button 
-                className="bg-green-600 hover:bg-green-700 text-white"
+                className="bg-green-600 hover:bg-green-700 text-white rounded-full px-4 h-9 text-sm"
                 onClick={() => {
                   if (user) {
                     router.push('/add-prompt')
@@ -117,16 +117,16 @@ export default function Navbar({ user, onSidebarToggle, isSidebarOpen }: NavbarP
                   }
                 }}
               >
-                <Plus className="h-4 w-4 sm:mr-2" />
+                <Plus className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Add Prompt</span>
               </Button>
 
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Button variant="ghost" className="relative h-9 w-9 rounded-full">
                       <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-green-100 text-green-600">
+                        <AvatarFallback className="bg-green-100 text-green-600 text-sm">
                           {user.name.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>

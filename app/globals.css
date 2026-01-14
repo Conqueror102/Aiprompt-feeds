@@ -56,6 +56,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Apply Space Grotesk to all headings */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
 }
 
 .line-clamp-2 {
@@ -240,4 +245,29 @@ button:active {
   min-height: 2.5rem;
   max-height: 7.5rem;
   line-height: 1.5;
+}
+
+
+/* Orbiting glow animation for badge */
+@keyframes orbit {
+  0% {
+    transform: rotate(0deg) translateX(80px) rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg) translateX(80px) rotate(-360deg);
+  }
+}
+
+.animate-orbit {
+  animation: orbit 3s linear infinite;
+}
+
+
+/* Hide scrollbar for horizontal scroll on mobile */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }

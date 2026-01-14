@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useAuth } from "@/hooks/use-auth"
@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "@/hooks/use-toast"
+import Navbar from "@/components/Navbar"
 import { 
   User, 
   Settings, 
@@ -24,15 +25,17 @@ import {
   Moon, 
   Sun, 
   Monitor,
-  Loader2
+  Loader2,
+  ArrowLeft
 } from "lucide-react"
 
-export default function SettingsPage() {
+function SettingsContent() {
   const router = useRouter()
   const { user, logout, checkAuth } = useAuth()
   const { theme, setTheme } = useTheme()
   const [activeTab, setActiveTab] = useState("profile")
   const [isLoading, setIsLoading] = useState(false)
+  const [mounted, setMounted] = useState(false)
   
   // Profile Form State
   const [profileData, setProfileData] = useState({
@@ -41,17 +44,18 @@ export default function SettingsPage() {
     email: ""
   })
 
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   // Load user data when available
   useEffect(() => {
     if (user) {
       setProfileData({
         name: user.name || "",
-        bio: user.bio || "",
+        bio: (user as any).bio || "",
         email: user.email || ""
       })
-    } else {
-      // If no user is loaded yet (and not loading), maybe redirect?
-      // Protected route logic usually handles this, but safe to check.
     }
   }, [user])
 
@@ -81,19 +85,61 @@ export default function SettingsPage() {
 
   // If not authenticated (and checked), showing nothing or redirecting is handled by layout/wrapper usually.
   // Assuming this page is protected.
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+        <div className="flex h-screen items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+        </div>
+      </div>
+    )
+  }
+
   if (!user) {
-     return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+        <Navbar user={null} />
+        <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+          <Card className="w-full max-w-md mx-4">
+            <CardHeader className="text-center">
+              <CardTitle>Sign in required</CardTitle>
+              <CardDescription>
+                Please sign in to access your settings.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-center">
+              <Button onClick={() => router.push('/login?redirect=/settings')} className="bg-green-600 hover:bg-green-700">
+                Sign In
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="container max-w-6xl mx-auto py-10 px-4">
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground">
-            Manage your account settings and preferences.
-          </p>
-        </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <Navbar user={user} />
+      
+      <main className="max-w-6xl mx-auto py-10 px-4">
+        <div className="space-y-6">
+          {/* Back button */}
+          <Button 
+            variant="ghost" 
+            className="mb-4" 
+            onClick={() => router.back()}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+          
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Settings</h1>
+            <p className="text-muted-foreground">
+              Manage your account settings and preferences.
+            </p>
+          </div>
 
         <div className="flex flex-col md:flex-row gap-8">
           {/* Sidebar Navigation */}
@@ -324,7 +370,20 @@ export default function SettingsPage() {
             </Tabs>
           </div>
         </div>
-      </div>
+        </div>
+      </main>
     </div>
+  )
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+      </div>
+    }>
+      <SettingsContent />
+    </Suspense>
   )
 }

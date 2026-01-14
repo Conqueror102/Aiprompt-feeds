@@ -136,12 +136,15 @@ interface Prompt {
         // Convert plain text to HTML
         const htmlContent = prompt.content.replace(/\n/g, '<br>')
         setEditedContent(htmlContent)
+        setShowPlaceholder(!htmlContent || htmlContent === '' || htmlContent === '<br>')
         
-        // Set placeholders
-        if (editorRef.current) {
-             editorRef.current.innerHTML = htmlContent
-             isInitialized.current = true
-        }
+        // Set editor content - use setTimeout to ensure DOM is ready
+        setTimeout(() => {
+          if (editorRef.current && !isInitialized.current) {
+            editorRef.current.innerHTML = htmlContent
+            isInitialized.current = true
+          }
+        }, 0)
 
         setSelectedAgent(prompt.aiAgents[0] || "")
         setFormData({
@@ -163,6 +166,14 @@ interface Prompt {
         router.push("/")
       }
   }, [promptError, router])
+
+  // Ensure editor content is set after mount
+  useEffect(() => {
+    if (editorRef.current && editedContent && !isInitialized.current) {
+      editorRef.current.innerHTML = editedContent
+      isInitialized.current = true
+    }
+  }, [editedContent])
 
   const handleSave = async () => {
     if (!prompt || !isOwner) return
