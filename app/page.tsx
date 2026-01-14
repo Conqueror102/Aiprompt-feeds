@@ -11,21 +11,26 @@ import { useOpenSharedDialog } from "@/hooks/useOpenSharedDialog"
 import { useCommentModal } from "@/hooks/use-comment-modal"
 import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
+import HeroSection from "@/components/HeroSection"
 import PromptSidebar from "@/components/PromptSidebar"
 import PromptDetailModal from "@/components/PromptDetailModal"
 import AIAgentCollections from "@/components/AIAgentCollections"
-import PromptHeader from "@/components/prompts/PromptHeader"
 import PromptFilters from "@/components/prompts/PromptFilters"
 import PromptGrid from "@/components/prompts/PromptGrid"
 import CommentModal from "@/components/comments/CommentModal"
 
 export default function HomePage() {
   const { user } = useAuth()
-  const { prompts, loading, setPrompts, loadMore, hasMore, isFetchingMore } = usePrompts()
   const { likedPromptIds, savedPromptIds, toggleLike, toggleSave } = usePromptInteractions(user?.id)
   const { isOpen: isCommentModalOpen, selectedPrompt: commentPrompt, openCommentModal, closeCommentModal } = useCommentModal()
   
   const [selectedAgentForFilter, setSelectedAgentForFilter] = useState<string>("all")
+  const [showHero, setShowHero] = useState(true)
+
+  const { prompts, loading, updatePrompt, loadMore, hasMore, isFetchingMore } = usePrompts({ 
+    limit: 12, 
+    agent: selectedAgentForFilter !== "all" ? selectedAgentForFilter : undefined 
+  })
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("")
   const [selectedPromptForModal, setSelectedPromptForModal] = useState<Prompt | null>(null)
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null)
@@ -131,14 +136,8 @@ export default function HomePage() {
   }
 
   const handlePromptRated = (promptId: string, newRating: number) => {
-    // Update the prompt in the main prompts array
-    setPrompts(prevPrompts => 
-      prevPrompts.map(prompt => 
-        prompt._id === promptId 
-          ? { ...prompt, rating: newRating }
-          : prompt
-      )
-    )
+    // Update the prompt using the new helper
+    updatePrompt(promptId, { rating: newRating })
     
     // Update the modal if it's open for this prompt
     if (selectedPromptForModal && selectedPromptForModal._id === promptId) {
@@ -151,26 +150,20 @@ export default function HomePage() {
     const wasLiked = likedPromptIds.has(promptId)
     
     // Optimistically update the prompts array
-    setPrompts(prevPrompts => 
-      prevPrompts.map(prompt => 
-        prompt._id === promptId 
-          ? { ...prompt, likes: wasLiked ? prompt.likes - 1 : prompt.likes + 1 }
-          : prompt
-      )
-    )
+    const prompt = prompts.find(p => p._id === promptId)
+    if (prompt) {
+       updatePrompt(promptId, { likes: wasLiked ? prompt.likes - 1 : prompt.likes + 1 })
+    }
     
     // Call the original toggle like
     const success = await toggleLike(promptId)
     
     // Revert if failed
     if (!success) {
-      setPrompts(prevPrompts => 
-        prevPrompts.map(prompt => 
-          prompt._id === promptId 
-            ? { ...prompt, likes: wasLiked ? prompt.likes + 1 : prompt.likes - 1 }
-            : prompt
-        )
-      )
+      const prompt = prompts.find(p => p._id === promptId)
+      if (prompt) {
+        updatePrompt(promptId, { likes: wasLiked ? prompt.likes + 1 : prompt.likes - 1 })
+      }
     }
   }
 
@@ -190,6 +183,14 @@ export default function HomePage() {
 
   const handleAgentSelect = (agent: string) => {
     setSelectedAgentForFilter(agent)
+    setShowHero(false)
+    setTimeout(() => {
+      scrollToPrompts()
+    }, 150)
+  }
+
+  const handleExploreFromHero = () => {
+    setShowHero(false)
     setTimeout(() => {
       scrollToPrompts()
     }, 150)
@@ -231,50 +232,89 @@ export default function HomePage() {
         )}
 
         {/* Main Content */}
-        <main className={`flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-8 transition-all duration-300 ${
+        <main className={`flex-1 transition-all duration-300 ${
           isSidebarOpen ? 'lg:ml-80' : ''
         }`}>
-          <PromptHeader
-            showAIAgentCollections={showAIAgentCollections}
-            onToggleAIAgentCollections={() => setShowAIAgentCollections((prev) => !prev)}
-          />
-
-          {showAIAgentCollections && (
-            <div className="mb-6 sm:mb-8">
-              <AIAgentCollections onAgentSelect={handleAgentSelect} selectedAgent={selectedAgentForFilter} />
-            </div>
+          {/* Hero Section */}
+          {showHero && (
+            <HeroSection
+              searchTerm={searchTerm}
+              selectedCategory={selectedCategory}
+              selectedAgent={selectedAgentForFilter}
+              onSearchChange={setSearchTerm}
+              onCategoryChange={setSelectedCategory}
+              onAgentChange={handleAgentSelect}
+              onExplore={handleExploreFromHero}
+            />
           )}
 
-          <PromptFilters
-            searchTerm={searchTerm}
-            selectedCategory={selectedCategory}
-            selectedAgent={selectedAgentForFilter}
-            selectedTechnologies={selectedTechnologies}
-            selectedTools={selectedTools}
-            onSearchChange={setSearchTerm}
-            onCategoryChange={setSelectedCategory}
-            onAgentChange={setSelectedAgentForFilter}
-            onTechnologiesChange={setSelectedTechnologies}
-            onToolsChange={setSelectedTools}
-          />
+          <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-8 pt-24">
+            {showAIAgentCollections && (
+              <div className="mb-6 sm:mb-8">
+                <AIAgentCollections onAgentSelect={handleAgentSelect} selectedAgent={selectedAgentForFilter} />
+              </div>
+            )}
 
-          <div id="prompts-section">
-            <PromptGrid
-              prompts={filteredPrompts}
-              loading={loading}
-              currentUserId={user?.id}
-              likedPromptIds={likedPromptIds}
-              savedPromptIds={savedPromptIds}
-              selectedPromptId={selectedPromptId}
-              tempSelectedPromptId={tempSelectedPromptId}
-              onLike={handleLike}
-              onSave={toggleSave}
-              onViewDetails={handleViewDetails}
-              onComment={handleOpenComments}
-              onLoadMore={loadMore}
-              hasMore={hasMore}
-              isFetchingMore={isFetchingMore}
-            />
+            {/* Show filters when hero is hidden or after scrolling */}
+            {!showHero && (
+              <>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                      Discover Prompts
+                    </h2>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                      Browse and share the best prompts for AI agents
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setShowHero(true)}
+                      className="px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    >
+                      Back to Hero
+                    </button>
+                    <button
+                      className="px-4 py-2 text-sm rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-white dark:bg-gray-900 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                      onClick={() => setShowAIAgentCollections((prev) => !prev)}
+                    >
+                      {showAIAgentCollections ? 'Hide' : 'Browse by AI Agent'}
+                    </button>
+                  </div>
+                </div>
+                <PromptFilters
+                  searchTerm={searchTerm}
+                  selectedCategory={selectedCategory}
+                  selectedAgent={selectedAgentForFilter}
+                  selectedTechnologies={selectedTechnologies}
+                  selectedTools={selectedTools}
+                  onSearchChange={setSearchTerm}
+                  onCategoryChange={setSelectedCategory}
+                  onAgentChange={setSelectedAgentForFilter}
+                  onTechnologiesChange={setSelectedTechnologies}
+                  onToolsChange={setSelectedTools}
+                />
+              </>
+            )}
+
+            <div id="prompts-section">
+              <PromptGrid
+                prompts={filteredPrompts}
+                loading={loading}
+                currentUserId={user?.id}
+                likedPromptIds={likedPromptIds}
+                savedPromptIds={savedPromptIds}
+                selectedPromptId={selectedPromptId}
+                tempSelectedPromptId={tempSelectedPromptId}
+                onLike={handleLike}
+                onSave={toggleSave}
+                onViewDetails={handleViewDetails}
+                onComment={handleOpenComments}
+                onLoadMore={loadMore}
+                hasMore={hasMore}
+                isFetchingMore={isFetchingMore}
+              />
+            </div>
           </div>
         </main>
       </div>

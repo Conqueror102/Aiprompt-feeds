@@ -51,11 +51,11 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Support</h3>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Company</h3>
             <ul className="mt-4 space-y-2">
               <li>
-                <Link href="/help" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
-                  Help Center
+                <Link href="/about" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+                  About Us
                 </Link>
               </li>
               <li>
@@ -66,19 +66,35 @@ export default function Footer() {
                   Contact Us
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex flex-wrap justify-center gap-4 mb-6 text-sm">
+            <Link href="/privacy-policy" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+              Privacy Policy
+            </Link>
+            <span className="text-gray-300 dark:text-gray-700">|</span>
+            <Link href="/terms-of-service" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+              Terms of Service
+            </Link>
+            <span className="text-gray-300 dark:text-gray-700">|</span>
+            <Link href="/disclaimer" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+              Disclaimer
+            </Link>
+            <span className="text-gray-300 dark:text-gray-700">|</span>
+            <Link href="/about" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+              About
+            </Link>
+            <span className="text-gray-300 dark:text-gray-700">|</span>
+            <Link href="/contact" className="text-gray-600 dark:text-gray-400 hover:text-green-600 transition-colors">
+              Contact
+            </Link>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <p className="text-gray-600 dark:text-gray-400 text-sm">© {new Date().getFullYear()} AIPrompts. All rights reserved.</p>
             <p className="text-gray-600 dark:text-gray-400 text-sm flex items-center gap-1 mt-2 md:mt-0">
