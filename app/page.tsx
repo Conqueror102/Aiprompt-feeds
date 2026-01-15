@@ -196,6 +196,13 @@ export default function HomePage() {
     }, 150)
   }
 
+  const handleScrollToPromptsFromHero = () => {
+    setShowHero(false)
+    setTimeout(() => {
+      scrollToPrompts()
+    }, 150)
+  }
+
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -245,10 +252,11 @@ export default function HomePage() {
               onCategoryChange={setSelectedCategory}
               onAgentChange={handleAgentSelect}
               onExplore={handleExploreFromHero}
+              onScrollToPrompts={handleScrollToPromptsFromHero}
             />
           )}
 
-          <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-8 pt-24">
+          <div className={`px-4 sm:px-6 lg:px-8 py-4 sm:py-8 ${showHero ? 'pt-24' : 'pt-24 sm:pt-28'}`}>
             {showAIAgentCollections && (
               <div className="mb-6 sm:mb-8">
                 <AIAgentCollections onAgentSelect={handleAgentSelect} selectedAgent={selectedAgentForFilter} />

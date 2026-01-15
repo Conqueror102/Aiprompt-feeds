@@ -17,6 +17,7 @@ interface HeroSectionProps {
   onCategoryChange: (value: string) => void
   onAgentChange: (value: string) => void
   onExplore?: () => void
+  onScrollToPrompts?: () => void
 }
 
 interface Stats {
@@ -55,6 +56,7 @@ export default function HeroSection({
   onCategoryChange,
   onAgentChange,
   onExplore,
+  onScrollToPrompts,
 }: HeroSectionProps) {
   const router = useRouter()
   const { theme } = useTheme()
@@ -82,13 +84,39 @@ export default function HeroSection({
     fetchStats()
   }, [])
 
+  const scrollToPrompts = () => {
+    if (onScrollToPrompts) {
+      onScrollToPrompts()
+    } else {
+      // Fallback: scroll to prompts section
+      setTimeout(() => {
+        const promptsSection = document.getElementById('prompts-section')
+        if (promptsSection) {
+          promptsSection.scrollIntoView({ behavior: 'smooth' })
+        }
+      }, 100)
+    }
+  }
+
   const handleAgentClick = (agent: string) => {
     onAgentChange(agent)
-    router.push('/explore')
+    scrollToPrompts()
   }
 
   const handleExploreClick = () => {
     router.push('/explore')
+  }
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchTerm.trim()) {
+      scrollToPrompts()
+    }
+  }
+
+  const handleSearchSubmit = () => {
+    if (searchTerm.trim()) {
+      scrollToPrompts()
+    }
   }
 
   const visibleAgents = showAllAgents ? ALL_AGENTS : ALL_AGENTS.slice(0, INITIAL_VISIBLE_COUNT)
@@ -201,12 +229,23 @@ export default function HeroSection({
                   placeholder="Search prompts..."
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
                   onFocus={() => setIsSearchFocused(true)}
                   onBlur={() => setIsSearchFocused(false)}
-                  className={`pl-10 h-11 bg-transparent border-0 focus-visible:ring-0 text-sm rounded-full ${
+                  className={`pl-10 pr-10 h-11 bg-transparent border-0 focus-visible:ring-0 text-sm rounded-full ${
                     isDark ? 'text-white placeholder:text-white/50' : 'text-gray-900 placeholder:text-gray-400'
                   }`}
                 />
+                {searchTerm && (
+                  <button
+                    onClick={handleSearchSubmit}
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full transition-colors ${
+                      isDark ? 'hover:bg-white/10 text-white/70 hover:text-white' : 'hover:bg-gray-100 text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
               </div>
 
               {/* Filters row on mobile */}
